@@ -62,9 +62,9 @@ th{color:var(--muted);font-weight:600;background:#fbfbfe}td .btns{display:flex;g
 .quick-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:7px;margin-top:9px;max-height:220px;overflow:auto}
 .qitem{background:#f8f7fe;border:1px solid var(--line);color:var(--ink);padding:8px;border-radius:10px;text-align:right;font-weight:500;display:grid;gap:2px}
 .qitem small{color:var(--muted);font-size:11px}.cart-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #f0f0f6;font-size:13px}
+.kiosk{max-width:540px;margin:0 auto 14px;text-align:center;border:2px solid var(--p)}
 tr.row-expired{background:#ffe4e7}tr.row-near{background:#fff3f4}
 
-/* Dark Mode */
 body.dark{--p:#8b6eff;--bg:#0f111a;--ink:#eef0f8;--muted:#9aa0b8;--line:#25293c;--shadow:0 8px 28px #00000055}
 body.dark .login{background:linear-gradient(135deg,#0d0f18,#191d2e)}
 body.dark .side,body.dark .stat,body.dark .panel,body.dark .loginbox,body.dark .modal,body.dark .user-chip{background:#171a27;border-color:var(--line);color:var(--ink)}
@@ -107,6 +107,82 @@ body.dark .nav button{background:#1e2233}
 <body>
 <div id="loginScreen" class="login"><div class="loginbox">
 <div class="login-top"><div class="loginlogo">🎈</div><button id="loginThemeBtn" type="button" class="secondary small" style="width:auto;margin-top:0;padding:6px 10px;font-size:12px">🌙 الوضع الليلي</button></div>
+<h1 id="loginPlaceTitle">ضحك ولعب</h1><p>نظام إدارة الكيدز أريا والكافيه (مربوط بالإدارة المالية)</p>
+<div id="cloudGate">
+  <div id="cloudLoading" style="text-align:center;color:var(--muted);padding:12px 0;font-size:13px">☁️ جاري الاتصال بالسحابة...</div>
+  <div id="cloudRetryBox" class="hidden">
+    <div id="cloudRetryErr" class="notice err"></div>
+    <button id="cloudRetryBtn" type="button">🔄 إعادة المحاولة</button>
+    <button id="cloudSwitchBtn" type="button" class="secondary">تغيير حساب السحابة</button>
+  </div>
+  <form id="cloudForm" class="hidden" onsubmit="return false;">
+    <div class="notice" style="font-size:12px;margin-bottom:10px">🔒 <b>تفعيل الجهاز (لأول مرة فقط):</b> أدخل بريد وكلمة مرور حساب Firebase لربط هذا الجهاز ببيانات المحل.</div>
+    <div id="cloudErr" class="notice err hidden"></div>
+    <div class="field"><label>البريد الإلكتروني (Firebase)</label><input id="cloudEmail" type="email" autocomplete="email" placeholder="birosaad42@gmail.com" required></div>
+    <div class="field"><label>كلمة المرور</label><input id="cloudPass" type="password" autocomplete="current-password" required></div>
+    <button id="cloudBtn" type="submit">ربط وتشغيل الجهاز</button>
+  </form>
+</div>
+<div id="appLoginWrap" class="hidden">
+  <div id="loginErr" class="notice err hidden"></div>
+  <form id="loginForm" onsubmit="return false;"><div class="field"><label>اسم المستخدم</label><input id="loginUser" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="admin" required></div><div class="field"><label>كلمة المرور</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="1234" required></div><button id="loginBtn" type="submit">دخول النظام</button></form>
+  <p id="firstRunHint" style="font-size:11px;margin-top:8px"></p>
+  <p style="font-size:11px;text-align:center;margin:8px 0 0;color:#18a875">☁️ متصل بالسحابة — مربوط تلقائياً بالإدارة المالية</p>
+  <div style="text-align:center;margin-top:6px"><button id="cloudUnlinkBtn" type="button" class="secondary small" style="width:auto;padding:5px 10px;font-size:11px;margin-top:0">تغيير حساب السحابة</button></div>
+</div>
+<p id="jsStatus" style="font-size:12px;text-align:center;margin:8px 0 0;color:#e65c6a">الإصدار 3.7 — جاري التحميل...</p>
+</div></div>
+<div id="app" class="layout hidden"><aside class="side"><div class="brand"><div class="logo">🎈</div><div class="brandtxt"><b id="brandName">ضحك ولعب</b><small>إدارة الكيدز أريا والكافيه</small></div></div><nav class="nav" id="nav"></nav><div class="footer">مربوط بالإدارة المالية • 3.7</div></aside><main class="main"><header class="top"><div><h1 id="pageTitle">الرئيسية</h1><p id="today"></p></div><div class="top-actions"><button id="themeToggleBtn" class="secondary small" type="button">🌙 الوضع الليلي</button><button id="soundToggleBtn" class="secondary small" type="button">🔔 الصوت: مفعل</button><button id="changeMyPassBtn" class="secondary small" type="button">🔑 كلمة السر</button><span class="user-chip">👤 <span id="userName">—</span> (<span id="userRoleLabel">—</span>)</span><button id="logoutBtn" class="secondary" type="button">خروج</button></div></header><div id="view"></div></main></div>
+<div id="modalWrap" class="modal-back hidden"><div class="modal" id="modalBox"></div></div>
+<div id="toast" class="toast hidden"></div>
+<script>
+window.onerror=function(m,u,l){var e=document.getElementById("jsStatus");if(e){e.style.color="#e65c6a";e.textContent="خطأ 3.7: "+m+" ("+l+")";}};
+var D={KEY:"dwl_system_v2",THEME_KEY:"dwl_theme",BQ_KEY:"dwl_fin_bridge_q",user:null,tab:"dashboard",cart:[],repRange:"month",repFrom:"",repTo:"",filters:{sessions:"",subs:"",stock:"",expenses:"",setup:"",setupCat:""},alerted:new Set(),soundOn:true,audio:null,cam:null,lock:false,pendingRemoteRender:false};
+var FIN={employees:[],timeLogs:[],settings:{},punches:{},done:{},loaded:false};
+function $(id){return document.getElementById(id);}
+function applyTheme(mode){
+  var dk=mode==="dark";
+  document.body.classList.toggle("dark",dk);
+  var txt=dk?"☀️ الوضع النهاري":"🌙 الوضع الليلي";
+  if($("themeToggleBtn"))$("themeToggleBtn").textContent=txt;
+  if($("loginThemeBtn"))$("loginThemeBtn").textContent=txt;
+  if($("themeMeta"))$("themeMeta").setAttribute("content",dk?"#0f111a":"#6d4be8");
+  try{localStorage.setItem(D.THEME_KEY,dk?"dark":"light");}catch(e){}
+}
+function toggleTheme(){applyTheme(document.body.classList.contains("dark")?"light":"dark");}
+try{applyTheme(localStorage.getItem(D.THEME_KEY)||"light");}catch(e){}
+var NAV=[["dashboard","🏠","الرئيسية",["مدير","مشرف","كاشير","عامل"]],["kiosk","🪪","بصمة الحضور",["مدير","مشرف","كاشير","عامل"]],["sessions","🧒","جلسات الأطفال",["مدير","مشرف","كاشير","عامل"]],["subs","🎟️","الاشتراكات",["مدير","مشرف","كاشير","عامل"]],["pos","☕","الكافيه والكاشير",["مدير","مشرف","كاشير"]],["stock","📦","المخزون",["مدير","مشرف","كاشير"]],["purchases","🧾","المشتريات والموردين",["مدير","مشرف"]],["expenses","💸","المصروفات",["مدير","مشرف"]],["setup","🏗️","تجهيز المحل",["مدير"]],["staff","👥","الموظفين",["مدير","مشرف"]],["reports","📊","التقارير",["مدير","مشرف"]],["settings","⚙️","الإعدادات",["مدير"]]];
+function defS(){return{settings:{place:"ضحك ولعب",half:50,hour:80,hourHalf:110,two:140,finBranch:"كيدز أريا"},users:[{name:"المدير العام",username:"admin",password:"1234",role:"مدير",active:true}],counters:{invoiceSeq:0},sessions:[],subs:[],products:[],purchases:[],expenses:[],setupCosts:[],staff:[],sales:[]};}
+function loadS(){try{var r=localStorage.getItem(D.KEY)||localStorage.getItem("dwl_data");if(!r)return defS();var p=JSON.parse(r),d=defS(),u=Array.isArray(p.users)&&p.users.length?p.users.map(function(x){return Object.assign({active:true,username:"",password:"",role:"عامل",name:""},x);}):d.users;if(!u.some(function(x){return x.role==="مدير"&&x.active!==false;}))u.unshift(d.users[0]);return{settings:Object.assign({},d.settings,p.settings||{}),users:u,counters:{invoiceSeq:Number(p.counters&&p.counters.invoiceSeq?p.counters.invoiceSeq:0)},sessions:Array.isArray(p.sessions)?p.sessions:[],subs:Array.isArray(p.subs)?p.subs:[],products:Array.isArray(p.products)?p.products:[],purchases:Array.isArray(p.purchases)?p.purchases:[],expenses:Array.isArray(p.expenses)?p.expenses:[],setupCosts:Array.isArray(p.setupCosts)?p.setupCosts:[],staff:Array.isArray(p.staff)?p.staff:[],sales:Array.isArray(p.sales)?p.sales:[]};}catch(e){return defS();}}
+var st=loadS();
+function save(){try{localStorage.setItem(D.KEY,JSON.stringify(st));}catch(e){toast("تعذر الحفظ");}if(window.fbSaveChanged)window.fbSaveChanged(st);}
+function finBr(){return(st.settings&&st.settings.finBranch)||"كيدز أريا";}
+function qLoad(){try{var r=localStorage.getItem(D.BQ_KEY);return r?JSON.parse(r):[];}catch(e){return[];}}
+function qSave(a){try{localStorage.setItem(D.BQ_KEY,JSON.stringify(a));}catch(e){}}
+function bridgePush(kind,data){
+  if(!data||!data.id)return;
+  var q=qLoad();
+  if(!q.some(function(x){return x.kind===kind&&x.id===data.id;})){q.push({kind:kind,id:data.id,data:data});qSave(q);}
+  if(window.fbFlushBridge)window.fbFlushBridge();
+}
+function norm(s){return String(s==null?"":s).replace(/[٠-٩]/g,function(x){return String("٠١٢٣٤٥٦٧٨٩".indexOf(x));});}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]);});}
+function money(n){return(Number(n)||0).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج.م";}
+function dayKey(ts){if(ts==null)ts=Date.now();var d=new Date(ts);return isNaN(d.getTime())?"":d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function tmStr(ts){return new Date(ts).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function toMin(hm){var p=String(hm||"09:00").split(":");return(Number(p[0])||0)*60+(Number(p[1])||0);}
+function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes();}
+function distM(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,k=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.atan2(Math.sqrt(k),Math.sqrt(1-k));}
+function toast(m){var el=$("toast");el.textContent=m;el.classList.remove("hidden");clearTimeout(D.tt);D.tt=setTimeout(function(){el.classList.add("hidden");},3200);}
+function hasR(){if(!D.user)return false;for(var i=0;i<arguments.length;i++)if(arguments[i]===D.user.role)return true;return false;}
+function sPrice(d){var s=st.settings;return d===30?Number(s.half)||50:d===60?Number(s.hour)||80:d===90?Number(s.hourHalf)||110:Number(s.two)||140;}
+function unlockA(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!D.audio)D.audio=new C();if(D.audio.state==="suspended")D.audio.resume();}catch(e){}}
+function beep(ok){if(ok===undefined)ok=true;if(!D.soundOn)return;try{unlockA();if(!D.audio)return;var o=D.audio.createOscillator(),g=D.audio.createGain();o.type=ok?"sine":"sawtooth";o.frequency.value=ok?880:220;g.gain.setValueAtTime(0.14,D.audio.currentTime);o.connect(g);g.connect(D.audio.destination);o.start();if(ok){o.frequency.setValueAtTime(1180,D.audio.currentTime+0.09);o.stop(D.audio.currentTime+0.25);}else{o.stop(D.audio.currentTime+0.35);}}catch(e){}}
+function stopCam(){if(D.cam){D.cam.getTracks().forEach(function(t){t.stop();});D.cam=null;}}
+function modal(h){$("modalBox").innerHTML=h;$("modalWrap").classList.remove("hidden");}
+function closeM(){stopCam();$("modalWrap").classList.add("hidden");$("modalBox").innerHTML="";if(D.pendingRemoteRender&&D.user){D.pendingRemoteRender=false;render();}}
+function stat(l,v,i,f){return"<div class='stat'><span class='sicon'>"+i+"</span><div class='label'>"+l+"</div><strong>"+v+"</strong><small>"+(f||"")+"</smatyle="width:auto;margin-top:0;padding:6px 10px;font-size:12px">🌙 الوضع الليلي</button></div>
 <h1 id="loginPlaceTitle">ضحك ولعب</h1><p>نظام إدارة الكيدز أريا والكافيه</p>
 <div id="cloudGate">
   <div id="cloudLoading" style="text-align:center;color:var(--muted);padding:12px 0;font-size:13px">☁️ جاري الاتصال بالسحابة...</div>
